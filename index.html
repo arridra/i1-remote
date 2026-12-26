@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0c0e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="I-1 Remote" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Impossible I-1 Remote</title>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --panel: #16161a;
+      --panel-2: #101013;
+      --border: #2a2a31;
+      --text: #f0f0f3;
+      --muted: #8a8a96;
+      --accent: #e0463a;
+      --auto: #2d7ff9;
+      --ok: #38b867;
+      --warn: #e5a93c;
+      --err: #ff6b61;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* Header & Telemetry */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 15px;
+    }
+
+    .subline {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .metric strong { font-size: 12px; }
+    .batt-ok { color: var(--ok); }
+    .batt-warn { color: var(--warn); }
+    .batt-err { color: var(--err); }
+
+    /* Master AUTO button */
+    .btn-auto {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1px solid #28497c;
+      background: #13223b;
+      color: #c8dfff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+    }
+
+    .btn-auto.active {
+      background: var(--auto);
+      border-color: var(--auto);
+      color: #fff;
+    }
+
+    .btn-auto small {
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0;
+      opacity: 0.88;
+    }
+
+    /* Main Mode Navigation (emphasis on TIMER & T MODE) */
+    .mode-nav {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.15fr;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      min-height: 48px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .mode-tab.featured {
+      border-color: #3d3535;
+      color: #d6d6de;
+      background: #1c191c;
+    }
+
+    .mode-tab.active {
+      background: #2b1717;
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Multi-Exposure ON/OFF + Eject shared bar */
+    .film-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-multi {
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .btn-multi .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #232329;
+      color: var(--muted);
+    }
+
+    .btn-multi.on {
+      border-color: var(--warn);
+      background: #221c11;
+      color: #ffe2a8;
+    }
+
+    .btn-multi.on .pill {
+      background: var(--warn);
+      color: #16120a;
+    }
+
+    .btn-eject {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Mode Panels */
+    .mode-panel { display: none; }
+    .mode-panel.active { display: flex; flex-direction: column; gap: 12px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    label strong {
+      color: var(--text);
+      font-family: var(--mono);
+      text-transform: none;
+      font-size: 12px;
+    }
+
+    /* 16px font-size prevents automatic iOS zoom on focus */
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 16px;
+      font-family: var(--mono);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    select.invalid {
+      border-color: var(--err);
+      color: #ffb0aa;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 4px 0 10px;
+      height: 28px;
+    }
+
+    .chip-btn {
+      min-height: 40px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-family: var(--mono);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: #271717;
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .seg-btn.active-auto {
+      background: var(--auto);
+      color: #fff;
+    }
+
+    .seg-btn.active-manual {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Primary Buttons */
+    button {
+      font-family: var(--sans);
+      touch-action: manipulation;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.99); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-connect {
+      background: #25252b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-connect.connected {
+      background: #142c1d;
+      color: var(--ok);
+      border-color: #255b38;
+    }
+
+    .btn-connect.reconnecting {
+      background: #2b2112;
+      color: var(--warn);
+      border-color: #6b5122;
+    }
+
+    .btn-shutter {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-shutter.auto-shoot {
+      background: var(--auto);
+    }
+
+    .btn-shutter.close-shutter {
+      background: var(--warn);
+      color: #151109;
+    }
+
+    .btn-cancel {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid #7d2d28;
+      border-radius: 10px;
+      background: #361413;
+      color: #ffb4ae;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Displays & Alerts */
+    .clock-box {
+      text-align: center;
+      padding: 16px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--mono);
+    }
+
+    .clock-box.open {
+      border-color: var(--warn);
+      background: #1e180f;
+    }
+
+    .clock-box .big {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .clock-box .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .clock-box.open .sub { color: #ffd073; }
+
+    .summary-pill {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #cfd0da;
+      text-align: center;
+    }
+
+    .alert {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .alert-err {
+      background: rgba(224, 70, 58, 0.14);
+      border: 1px solid rgba(224, 70, 58, 0.45);
+      color: #ffb0aa;
+    }
+
+    .alert-warn {
+      background: rgba(224, 166, 58, 0.12);
+      border: 1px solid rgba(224, 166, 58, 0.4);
+      color: #f4cd7d;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Collapsible Log & BLE Options */
+    .console {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: #08080a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 150px;
+      overflow-y: auto;
+      padding: 8px;
+      white-space: pre-wrap;
+      color: #a9a9b6;
+    }
+
+    .raw-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .raw-row button {
+      background: #25252b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .opt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .opt-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    summary {
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 1. Connection & Telemetry -->
+    <section class="card">
+      <div class="header">
+        <div>
+          <div class="title">IMPOSSIBLE I-1</div>
+          <div id="stSub" class="subline">FW: — · Door: — · Pack: — · Light: —</div>
+        </div>
+        <button id="btnConnect" class="btn-connect">Connect</button>
+      </div>
+      <div class="status-row">
+        <div class="metric"><span>Link</span><strong id="stLink">OFF</strong></div>
+        <div class="metric"><span>Battery</span><strong id="stBatt">—</strong></div>
+        <div class="metric"><span>Film</span><strong id="stFilm">—</strong></div>
+      </div>
+      <div id="btWarn" class="alert alert-warn" style="margin-top:10px;">
+        Web Bluetooth is unavailable here. On iPhone, open this page in the <strong>Bluefy</strong> browser.
+      </div>
+    </section>
+
+    <!-- 2. Master AUTO Reset (never fires shutter) -->
+    <button id="btnAuto" class="btn-auto active">
+      <span>AUTO</span>
+      <small>Reset defaults</small>
+    </button>
+
+    <!-- 3. Primary Mode Menu (emphasis on TIMER & T MODE) -->
+    <nav class="mode-nav" aria-label="Camera modes">
+      <button type="button" class="mode-tab" data-view="manual">MANUAL</button>
+      <button type="button" class="mode-tab featured" data-view="timer">TIMER</button>
+      <button type="button" class="mode-tab featured" data-view="tmode">T MODE</button>
+    </nav>
+
+    <!-- 4. Shared Multi-Exposure ON/OFF & Eject bar -->
+    <div class="film-bar">
+      <button type="button" id="btnMulti" class="btn-multi">
+        <span id="multiLabel">Multi-Exposure</span>
+        <span id="multiPill" class="pill">OFF</span>
+      </button>
+      <button type="button" id="btnEject" class="btn-eject" disabled>Eject</button>
+    </div>
+
+    <!-- PANEL: AUTO -->
+    <section id="panel-auto" class="card mode-panel active">
+      <div class="summary-pill">Default camera auto exposure</div>
+      <button type="button" id="btnAutoShoot" class="btn-shutter auto-shoot" disabled>Shoot</button>
+      <p class="hint">
+        AUTO resets all manual settings to defaults without triggering the shutter. Use Shoot here or switch to Timer for a delayed Auto shot.
+      </p>
+    </section>
+
+    <!-- PANEL: MANUAL -->
+    <section id="panel-manual" class="card mode-panel">
+      <div class="grid-2">
+        <div>
+          <label for="apertureStep">Aperture</label>
+          <select id="apertureStep"></select>
+        </div>
+        <div>
+          <label for="shutterIndex">Shutter</label>
+          <select id="shutterIndex"></select>
+        </div>
+      </div>
+
+      <div id="mechAlert" class="alert alert-err"></div>
+      <div id="flashAlert" class="alert alert-warn">
+        Flash is normally disabled by I-1 on shutter speeds slower than 1/30 s.
+      </div>
+
+      <div>
+        <label>Focus Zone <strong id="zoneLabel">Near (1.0–2.2 m)</strong></label>
+        <div class="grid-5" id="manualZones"></div>
+      </div>
+
+      <div>
+        <label>Ring Flash</label>
+        <div class="grid-4" id="flashPresets" style="margin-bottom:10px;">
+          <button type="button" class="chip-btn active" data-clear="0" data-diff="0">Off</button>
+          <button type="button" class="chip-btn" data-clear="1" data-diff="1">Min</button>
+          <button type="button" class="chip-btn" data-clear="3" data-diff="2">Mid</button>
+          <button type="button" class="chip-btn" data-clear="6" data-diff="6">Max</button>
+        </div>
+
+        <label for="flashClear">Direct LEDs <strong id="valClear">0</strong></label>
+        <input id="flashClear" type="range" min="0" max="6" step="1" value="0" />
+
+        <label for="flashDiffused">Diffused LEDs <strong id="valDiffused">0</strong></label>
+        <input id="flashDiffused" type="range" min="0" max="6" step="1" value="0" />
+      </div>
+
+      <button type="button" id="btnManualShoot" class="btn-shutter" disabled>Shoot</button>
+    </section>
+
+    <!-- PANEL: TIMER (Custom time + Auto or Manual mode) -->
+    <section id="panel-timer" class="card mode-panel">
+      <div>
+        <label>Shutter Mode</label>
+        <div class="seg-toggle">
+          <button type="button" id="btnTimerAuto" class="seg-btn active-auto">Auto</button>
+          <button type="button" id="btnTimerManual" class="seg-btn">Manual</button>
+        </div>
+      </div>
+
+      <div id="timerSummary" class="summary-pill">Auto exposure</div>
+      <div id="timerMechAlert" class="alert alert-err"></div>
+
+      <div class="grid-2">
+        <div>
+          <label for="timerMin">Minutes</label>
+          <input id="timerMin" type="number" inputmode="numeric" min="0" max="180" value="0" />
+        </div>
+        <div>
+          <label for="timerSec">Seconds</label>
+          <input id="timerSec" type="number" inputmode="numeric" min="0" max="59" value="10" />
+        </div>
+      </div>
+
+      <div class="grid-5" id="timerPresets">
+        <button type="button" class="chip-btn" data-sec="3">3s</button>
+        <button type="button" class="chip-btn" data-sec="5">5s</button>
+        <button type="button" class="chip-btn active" data-sec="10">10s</button>
+        <button type="button" class="chip-btn" data-sec="30">30s</button>
+        <button type="button" class="chip-btn" data-sec="60">1m</button>
+      </div>
+
+      <div id="countdownBox" class="clock-box" style="display:none;">
+        <div id="countdownText" class="big">00:10</div>
+        <div id="countdownSub" class="sub">Counting down</div>
+      </div>
+
+      <button type="button" id="btnStartTimer" class="btn-shutter" disabled>Start Timer</button>
+      <button type="button" id="btnCancelTimer" class="btn-cancel" style="display:none;">Cancel Timer</button>
+    </section>
+
+    <!-- PANEL: T MODE (Bulb with Aperture + Focus + Live Stopwatch) -->
+    <section id="panel-tmode" class="card mode-panel">
+      <div>
+        <label for="tApertureStep">Aperture</label>
+        <select id="tApertureStep"></select>
+      </div>
+
+      <div>
+        <label>Focus Zone <strong id="tZoneLabel">Near (1.0–2.2 m)</strong></label>
+        <div class="grid-5" id="tZones"></div>
+      </div>
+
+      <div id="tClockBox" class="clock-box">
+        <div id="tElapsed" class="big">00:00.0</div>
+        <div id="tStatus" class="sub">Shutter closed</div>
+      </div>
+
+      <button type="button" id="btnTAction" class="btn-shutter" disabled>Open Shutter</button>
+      <p class="hint">
+        Shutter stays open indefinitely until you press Close Shutter here.
+      </p>
+    </section>
+
+    <!-- 5. Collapsible Log & BLE Options -->
+    <section class="card">
+      <details>
+        <summary>Log &amp; BLE Options</summary>
+        <div id="log" class="console" style="margin-top:8px;">Ready to connect.</div>
+        <div class="raw-row">
+          <input id="rawHex" type="text" placeholder="Hex payload, e.g. 01 03 00" />
+          <button type="button" id="btnSendRaw" disabled>Send</button>
+        </div>
+        <div class="opt-row">
+          <span>Show all BLE devices (Bluefy fallback)</span>
+          <input id="scanAllBle" type="checkbox" />
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. IMPOSSIBLE I-1 BLE PROTOCOL (Nordic UART Service)
+       ========================================================================= */
+    const FOCUS_ZONES = [
+      { code: 1, name: "Macro",    short: "0.3m", range: "0.3–0.5 m", focalMm: 82.15 },
+      { code: 2, name: "Close-Up", short: "0.5m", range: "0.5–1.0 m", focalMm: 94.96 },
+      { code: 3, name: "Near",     short: "1.0m", range: "1.0–2.2 m", focalMm: 102.35 },
+      { code: 4, name: "Mid",      short: "2.2m", range: "2.2–4.5 m", focalMm: 106.37 },
+      { code: 5, name: "Far",      short: "∞",    range: "4.5 m–∞",   focalMm: 109.07 }
+    ];
+
+    const SHUTTER_STEPS = [
+      { step: 9, areaMm2: 95.0 },
+      { step: 8, areaMm2: 80.5 },
+      { step: 7, areaMm2: 63.3 },
+      { step: 6, areaMm2: 46.9 },
+      { step: 5, areaMm2: 31.8 },
+      { step: 4, areaMm2: 18.5 },
+      { step: 3, areaMm2: 8.0  },
+      { step: 2, areaMm2: 2.0  }
+    ];
+
+    const SHUTTER_SPEEDS = [
+      { label: "1/250 s", exactMs: 1000 / 250 },
+      { label: "1/177 s", exactMs: 1000 / 177 },
+      { label: "1/125 s", exactMs: 1000 / 125 },
+      { label: "1/88 s",  exactMs: 1000 / 88  },
+      { label: "1/60 s",  exactMs: 1000 / 60  },
+      { label: "1/42 s",  exactMs: 1000 / 42  },
+      { label: "1/30 s",  exactMs: 1000 / 30  },
+      { label: "1/21 s",  exactMs: 1000 / 21  },
+      { label: "1/15 s",  exactMs: 1000 / 15  },
+      { label: "1/11 s",  exactMs: 1000 / 11  },
+      { label: "1/8 s",   exactMs: 1000 / 8   },
+      { label: "1/5.6 s", exactMs: 1000 / 5.6 },
+      { label: "1/4 s",   exactMs: 1000 / 4   },
+      { label: "1/2.3 s", exactMs: 1000 / 2.3 },
+      { label: "1/2 s",   exactMs: 1000 / 2   },
+      { label: "1/1.4 s", exactMs: 1000 / 1.4 },
+      { label: "1 s",     exactMs: 1000 },
+      { label: "1.4 s",   exactMs: 1400 },
+      { label: "2 s",     exactMs: 2000 },
+      { label: "2.8 s",   exactMs: 2800 },
+      { label: "4 s",     exactMs: 4000 },
+      { label: "5.6 s",   exactMs: 5600 },
+      { label: "8 s",     exactMs: 8000 },
+      { label: "11 s",    exactMs: 11000 },
+      { label: "15 s",    exactMs: 15000 },
+      { label: "21 s",    exactMs: 21000 },
+      { label: "30 s",    exactMs: 30000 }
+    ];
+
+    const DEFAULTS = {
+      stepCode: 9,
+      speedIdx: 4, // 1/60 s
+      focusCode: 3, // Near
+      flashClear: 0,
+      flashDiffused: 0,
+      multiExposure: false
+    };
+
+    const MAX_RECONNECT_ATTEMPTS = 8;
+
+    function calcFNumber(areaMm2, focalMm) {
+      const diameterMm = Math.sqrt(areaMm2 / Math.PI) * 2.0;
+      const f = focalMm / diameterMm;
+      return f >= 10.0 ? String(Math.round(f)) : String(Math.round(f * 10.0) / 10.0);
+    }
+
+    function isPairMechanicallyValid(step, exactMs) {
+      return exactMs > (step + 1);
+    }
+
+    function decodeBattery(condByte, rawVoltage) {
+      const volts = (rawVoltage / 4095.0) * 5.0;
+      const isCharging = condByte === 5 || (condByte & 0x80) !== 0;
+
+      if (isCharging) return { text: `${volts.toFixed(2)}V CHG`, cls: "batt-ok" };
+      if (condByte === 1) return { text: `${volts.toFixed(2)}V OFF`, cls: "batt-err" };
+      if (condByte === 2) return { text: `${volts.toFixed(2)}V LOW`, cls: "batt-err" };
+      if (condByte === 3) return { text: `${volts.toFixed(2)}V LOW`, cls: "batt-warn" };
+
+      if (volts >= 4.08) return { text: `${volts.toFixed(2)}V OK`, cls: "batt-ok" };
+      if (volts >= 4.00) return { text: `${volts.toFixed(2)}V MID`, cls: "batt-warn" };
+      return { text: `${volts.toFixed(2)}V LOW`, cls: "batt-err" };
+    }
+
+    function uint16LE(value) {
+      const v = Math.max(0, Math.min(65535, Math.floor(value)));
+      return [v & 0xff, (v >> 8) & 0xff];
+    }
+
+    function packMessage(cmdId, payload = []) {
+      const out = new Uint8Array(payload.length + 3);
+      out[0] = 0x01;
+      out[1] = cmdId & 0xff;
+      out[2] = payload.length & 0xff;
+      for (let i = 0; i < payload.length; i++) out[i + 3] = payload[i] & 0xff;
+      return out;
+    }
+
+    const PROTOCOL = {
+      serviceUuid:  "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+      txCharUuid:   "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+      rxCharUuid:   "6e400003-b5a3-f393-e0a9-e50e24dcca9e",
+      devInfoUuid:  "0000180a-0000-1000-8000-00805f9b34fb",
+      firmwareUuid: "00002a26-0000-1000-8000-00805f9b34fb",
+
+      cmdPairing:       () => packMessage(0x00, [0, 0, 0, 0, 0, 0, 0, 1]),
+      cmdStatusRequest: () => packMessage(0x03),
+      cmdAutoShot:      (noEject) => packMessage(0x05, [noEject ? 1 : 0]),
+      cmdBulbOpen:      (noEject, focusCode, stepCode) =>
+                          packMessage(0x07, [noEject ? 1 : 0, focusCode, stepCode, 0xff, 0xff]),
+      cmdBulbClose:     () => packMessage(0x08),
+      cmdManualShot:    ({ noEject, focusCode, stepCode, shutterMs, flashClear, flashDiffused }) => {
+                          const [lo, hi] = uint16LE(shutterMs);
+                          return packMessage(0x09, [
+                            noEject ? 1 : 0,
+                            focusCode,
+                            stepCode,
+                            lo,
+                            hi,
+                            flashClear,
+                            flashDiffused
+                          ]);
+                        },
+      cmdEject:         () => packMessage(0x0b),
+
+      parseIncoming(dataView) {
+        const bytes = new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength);
+        const rawHex = toHex(bytes);
+        if (bytes.length < 3 || bytes[0] !== 0x02) return { type: "RAW", rawHex };
+
+        const respType = bytes[1];
+        if (respType === 0x01 && bytes.length >= 4) {
+          return { type: "PAIRING", code: bytes[3], rawHex };
+        }
+        if (respType === 0x04 && bytes.length >= 15) {
+          return {
+            type: "STATUS",
+            rawHex,
+            strobeEnabled: bytes[3] !== 0,
+            batteryCond: bytes[4],
+            filmDoorClosed: bytes[5] !== 0,
+            filmPackPresent: bytes[6] !== 0,
+            exposureTrim: dataView.getInt8(7),
+            focusWheelRaw: bytes[8],
+            batteryVoltageRaw: dataView.getUint16(9, true),
+            filmCount: bytes[11],
+            currentStatus: bytes[12],
+            lightMeterRaw: dataView.getUint16(13, true),
+            lightGainRaw: bytes[2] === 13 && bytes.length >= 16 ? bytes[15] : 0
+          };
+        }
+        if (respType === 0x06) return { type: "DID_EJECT", rawHex };
+        if (respType === 0x0a && bytes.length >= 15) {
+          return {
+            type: "DID_EXPOSE",
+            rawHex,
+            lens: bytes[3],
+            apertureStep: bytes[4],
+            exposureTimeMs: dataView.getUint16(5, true),
+            strobeClear: bytes[7],
+            strobeDiffused: bytes[8]
+          };
+        }
+        if (respType === 0x0e) return { type: "STATS", rawHex };
+        return { type: "UNKNOWN", respType, rawHex };
+      }
+    };
+
+    /* =========================================================================
+       2. APP STATE & WAKE LOCK
+       ========================================================================= */
+    const state = {
+      device: null,
+      txChar: null,
+      rxChar: null,
+      paired: false,
+      firmware: "—",
+      pollTimer: null,
+      ejectPollTimer: null,
+      pairFallbackTimer: null,
+      writeQueue: Promise.resolve(),
+      busyUntil: 0,
+      wakeLock: null,
+
+      // Auto-reconnect state
+      manualDisconnect: false,
+      reconnecting: false,
+      reconnectAttempt: 0,
+      reconnectTimer: null,
+
+      // UI & Exposure state (preserved across disconnects; only AUTO resets)
+      uiView: "auto",      // "auto" | "manual" | "timer" | "tmode"
+      shootMode: "auto",   // "auto" | "manual"
+      stepCode: DEFAULTS.stepCode,
+      speedIdx: DEFAULTS.speedIdx,
+      focusCode: DEFAULTS.focusCode,
+      flashClear: DEFAULTS.flashClear,
+      flashDiffused: DEFAULTS.flashDiffused,
+      multiExposure: DEFAULTS.multiExposure,
+      heldExposures: 0,
+
+      // Timer & T Mode
+      countdownId: null,
+      tOpen: false,
+      tStartTs: 0,
+      tIntervalId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg) {
+      const box = $("log");
+      const ts = new Date().toLocaleTimeString("en-GB", { hour12: false });
+      box.textContent += `\n[${ts}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toHex(uint8) {
+      return Array.from(uint8).map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+    }
+
+    function parseHexString(str) {
+      const clean = str.trim().replace(/[^0-9a-fA-F]/g, "");
+      if (!clean || clean.length % 2 !== 0) throw new Error("Invalid hex string");
+      const out = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < out.length; i++) {
+        out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+      }
+      return out;
+    }
+
+    function currentZone() {
+      return FOCUS_ZONES.find(z => z.code === state.focusCode) || FOCUS_ZONES[2];
+    }
+
+    function currentSpeed() {
+      return SHUTTER_SPEEDS[state.speedIdx] || SHUTTER_SPEEDS[4];
+    }
+
+    function currentFLabel() {
+      const item = SHUTTER_STEPS.find(s => s.step === state.stepCode) || SHUTTER_STEPS[0];
+      return `f/${calcFNumber(item.areaMm2, currentZone().focalMm)}`;
+    }
+
+    function formatClock(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator) || state.wakeLock) return;
+      try {
+        state.wakeLock = await navigator.wakeLock.request("screen");
+        state.wakeLock.addEventListener("release", () => { state.wakeLock = null; });
+      } catch (_) {}
+    }
+
+    async function releaseWakeLock() {
+      if (!state.wakeLock) return;
+      try { await state.wakeLock.release(); } catch (_) {}
+      state.wakeLock = null;
+    }
+
+    /* =========================================================================
+       3. BLE TRANSPORT (Bluefy / iOS compatible) & AUTO-RECONNECT
+       ========================================================================= */
+    function clearBleTimers() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      if (state.ejectPollTimer) { clearTimeout(state.ejectPollTimer); state.ejectPollTimer = null; }
+      if (state.pairFallbackTimer) { clearTimeout(state.pairFallbackTimer); state.pairFallbackTimer = null; }
+    }
+
+    function stopReconnectLoop() {
+      if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
+      state.reconnecting = false;
+      state.reconnectAttempt = 0;
+    }
+
+    function startPolling() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      enqueueSend("Status", PROTOCOL.cmdStatusRequest());
+      state.pollTimer = setInterval(() => {
+        if (state.txChar && !state.tOpen && Date.now() >= state.busyUntil) {
+          enqueueSend("Status", PROTOCOL.cmdStatusRequest(), true);
+        }
+      }, 10000);
+    }
+
+    function markCameraBusy(durationMs) {
+      const until = Date.now() + durationMs;
+      if (until > state.busyUntil) state.busyUntil = until;
+    }
+
+    async function writeBlePacket(char, uint8) {
+      const props = char.properties || {};
+      if (typeof char.writeValueWithResponse === "function" && (props.write !== false)) {
+        try {
+          await char.writeValueWithResponse(uint8);
+          return;
+        } catch (err) {
+          if ((err.name === "NotSupportedError" || err.name === "TypeError") && typeof char.writeValue === "function") {
+            await char.writeValue(uint8);
+            return;
+          }
+          throw err;
+        }
+      }
+      if (typeof char.writeValueWithoutResponse === "function" && props.writeWithoutResponse) {
+        await char.writeValueWithoutResponse(uint8);
+        return;
+      }
+      if (typeof char.writeValue === "function") {
+        await char.writeValue(uint8);
+        return;
+      }
+      throw new Error("BLE characteristic is not writable");
+    }
+
+    function enqueueSend(label, uint8, quiet = false) {
+      state.writeQueue = state.writeQueue.then(async () => {
+        if (!state.txChar) return false;
+        try {
+          if (!quiet) log(`TX [${label}] -> ${toHex(uint8)}`);
+          await writeBlePacket(state.txChar, uint8);
+          return true;
+        } catch (err) {
+          log(`TX ERROR [${label}]: ${err.message}`);
+          return false;
+        }
+      });
+      return state.writeQueue;
+    }
+
+    async function establishGattSession(isReconnect = false) {
+      if (!state.device) throw new Error("No BLE device selected");
+
+      const server = await state.device.gatt.connect();
+      const nus = await server.getPrimaryService(PROTOCOL.serviceUuid);
+      const txChar = await nus.getCharacteristic(PROTOCOL.txCharUuid);
+      const rxChar = await nus.getCharacteristic(PROTOCOL.rxCharUuid);
+
+      rxChar.removeEventListener("characteristicvaluechanged", handleIncoming);
+      await rxChar.startNotifications();
+      rxChar.addEventListener("characteristicvaluechanged", handleIncoming);
+
+      state.txChar = txChar;
+      state.rxChar = rxChar;
+      state.writeQueue = Promise.resolve();
+
+      if (!isReconnect || state.firmware === "—") {
+        try {
+          const devInfo = await server.getPrimaryService(PROTOCOL.devInfoUuid);
+          const fwChar = await devInfo.getCharacteristic(PROTOCOL.firmwareUuid);
+          const fwVal = await fwChar.readValue();
+          state.firmware = new TextDecoder().decode(fwVal.buffer).replace(/\0/g, "").trim();
+          log(`Firmware: ${state.firmware}`);
+        } catch (_) {
+          if (state.firmware === "—") state.firmware = "—";
+        }
+      }
+
+      stopReconnectLoop();
+      render();
+      await enqueueSend(isReconnect ? "Re-Pairing" : "Pairing", PROTOCOL.cmdPairing());
+
+      if (state.pairFallbackTimer) clearTimeout(state.pairFallbackTimer);
+      state.pairFallbackTimer = setTimeout(() => {
+        if (state.txChar && !state.pollTimer) startPolling();
+      }, 1500);
+    }
+
+    async function connectCamera() {
+      if (!navigator.bluetooth) {
+        $("btWarn").style.display = "block";
+        log("ERROR: Web Bluetooth unavailable. On iPhone, use Bluefy.");
+        return;
+      }
+
+      stopReconnectLoop();
+      state.manualDisconnect = false;
+
+      try {
+        const scanAll = $("scanAllBle").checked;
+        log(scanAll ? "Scanning all BLE devices..." : "Scanning for Impossible I-1...");
+        const reqOpts = scanAll
+          ? { acceptAllDevices: true, optionalServices: [PROTOCOL.serviceUuid, PROTOCOL.devInfoUuid] }
+          : { filters: [{ services: [PROTOCOL.serviceUuid] }], optionalServices: [PROTOCOL.devInfoUuid] };
+
+        const device = await navigator.bluetooth.requestDevice(reqOpts);
+
+        if (state.device && state.device !== device) {
+          state.device.removeEventListener("gattserverdisconnected", onCameraDisconnected);
+        }
+        state.device = device;
+        state.device.removeEventListener("gattserverdisconnected", onCameraDisconnected);
+        state.device.addEventListener("gattserverdisconnected", onCameraDisconnected);
+
+        log(`Connecting to ${state.device.name || "I-1"}...`);
+        await establishGattSession(false);
+      } catch (err) {
+        log(`CONNECT ERROR: ${err.message}`);
+        render();
+      }
+    }
+
+    function scheduleReconnectAttempt() {
+      if (state.manualDisconnect || !state.device) {
+        stopReconnectLoop();
+        render();
+        return;
+      }
+
+      state.reconnectAttempt += 1;
+      if (state.reconnectAttempt > MAX_RECONNECT_ATTEMPTS) {
+        log("Auto-reconnect stopped (camera unreachable). Manual settings preserved.");
+        stopReconnectLoop();
+        render();
+        return;
+      }
+
+      state.reconnecting = true;
+      const delayMs = Math.min(5000, 1500 + (state.reconnectAttempt - 1) * 500);
+      log(`Reconnecting (${state.reconnectAttempt}/${MAX_RECONNECT_ATTEMPTS}) in ${(delayMs / 1000).toFixed(1)}s...`);
+      render();
+
+      state.reconnectTimer = setTimeout(async () => {
+        if (state.manualDisconnect || !state.device || state.txChar) return;
+        try {
+          await establishGattSession(true);
+          log("Reconnected. Manual settings preserved.");
+        } catch (err) {
+          log(`Reconnect failed: ${err.message}`);
+          scheduleReconnectAttempt();
+        }
+      }, delayMs);
+    }
+
+    function onCameraDisconnected() {
+      clearBleTimers();
+      cancelCountdown(true);
+      if (state.tOpen) finishTMode("disconnected");
+      releaseWakeLock();
+
+      state.txChar = null;
+      state.rxChar = null;
+      state.paired = false;
+      state.writeQueue = Promise.resolve();
+
+      if (state.manualDisconnect) {
+        stopReconnectLoop();
+        log("Disconnected by user. Settings preserved.");
+        render();
+      } else {
+        log("Connection dropped — keeping settings and attempting auto-reconnect...");
+        state.reconnectAttempt = 0;
+        scheduleReconnectAttempt();
+      }
+    }
+
+    function handleIncoming(ev) {
+      const msg = PROTOCOL.parseIncoming(ev.target.value);
+
+      if (msg.type === "PAIRING") {
+        state.paired = true;
+        log(`RX [Paired] <- ${msg.rawHex}`);
+        startPolling();
+        render();
+        return;
+      }
+
+      if (msg.type === "STATUS") {
+        const batt = decodeBattery(msg.batteryCond, msg.batteryVoltageRaw);
+        const battEl = $("stBatt");
+        battEl.textContent = batt.text;
+        battEl.className = batt.cls;
+
+        const hasPack = msg.filmPackPresent && msg.filmCount <= 8;
+        $("stFilm").textContent = hasPack ? `${msg.filmCount}/8` : "None";
+
+        const door = msg.filmDoorClosed ? "Closed" : "OPEN";
+        const pack = msg.filmPackPresent ? "Yes" : "No";
+        $("stSub").textContent = `FW: ${state.firmware} · Door: ${door} · Pack: ${pack} · Light: ${msg.lightMeterRaw}`;
+        return;
+      }
+
+      if (msg.type === "DID_EXPOSE") {
+        if (state.tOpen) finishTMode("exposure complete");
+        if (state.multiExposure) {
+          state.heldExposures += 1;
+        } else {
+          state.heldExposures = 0;
+          markCameraBusy(3500);
+        }
+        log(`RX [Exposed: ${msg.exposureTimeMs}ms] <- ${msg.rawHex}`);
+        render();
+        return;
+      }
+
+      if (msg.type === "DID_EJECT") {
+        state.heldExposures = 0;
+        log(`RX [Ejected] <- ${msg.rawHex}`);
+        if (state.ejectPollTimer) clearTimeout(state.ejectPollTimer);
+        state.ejectPollTimer = setTimeout(() => {
+          if (state.txChar && !state.tOpen) {
+            enqueueSend("Status", PROTOCOL.cmdStatusRequest(), true);
+          }
+        }, 2500);
+        render();
+        return;
+      }
+
+      log(`RX [${msg.type}] <- ${msg.rawHex}`);
+    }
+
+    /* =========================================================================
+       4. CAMERA ACTIONS (AUTO RESET, MANUAL, TIMER, T MODE, EJECT)
+       ========================================================================= */
+    function resetToAutoDefaults(silent = false) {
+      if (state.tOpen) return;
+      cancelCountdown(true);
+
+      state.uiView = "auto";
+      state.shootMode = "auto";
+      state.stepCode = DEFAULTS.stepCode;
+      state.speedIdx = DEFAULTS.speedIdx;
+      state.focusCode = DEFAULTS.focusCode;
+      state.flashClear = DEFAULTS.flashClear;
+      state.flashDiffused = DEFAULTS.flashDiffused;
+      state.multiExposure = DEFAULTS.multiExposure;
+      state.heldExposures = 0;
+
+      $("flashClear").value = "0";
+      $("flashDiffused").value = "0";
+
+      rebuildApertureSelects();
+      rebuildShutterSelect();
+      syncFlashUi();
+      if (!silent) log("Reset to AUTO defaults (shutter not triggered).");
+      render();
+    }
+
+    function fireAutoShot() {
+      if (!state.txChar || state.tOpen) return;
+      markCameraBusy(state.multiExposure ? 1500 : 5000);
+      enqueueSend("Auto Shot", PROTOCOL.cmdAutoShot(state.multiExposure));
+    }
+
+    function fireManualShot() {
+      if (!state.txChar || state.tOpen) return;
+      const spd = currentSpeed();
+      if (!isPairMechanicallyValid(state.stepCode, spd.exactMs)) return;
+
+      const shutterMs = Math.floor(spd.exactMs);
+      markCameraBusy(shutterMs + (state.multiExposure ? 1500 : 5000));
+
+      const pkt = PROTOCOL.cmdManualShot({
+        noEject: state.multiExposure,
+        focusCode: state.focusCode,
+        stepCode: state.stepCode,
+        shutterMs,
+        flashClear: state.flashClear,
+        flashDiffused: state.flashDiffused
+      });
+      enqueueSend(`Manual Shot (${currentFLabel()}, ${spd.label})`, pkt);
+    }
+
+    function startTimer() {
+      if (!state.txChar || state.tOpen || state.countdownId) return;
+      if (state.shootMode === "manual" && !isPairMechanicallyValid(state.stepCode, currentSpeed().exactMs)) return;
+
+      const mins = Math.max(0, parseInt($("timerMin").value, 10) || 0);
+      const secs = Math.max(0, parseInt($("timerSec").value, 10) || 0);
+      const totalSec = mins * 60 + secs;
+      if (totalSec <= 0) {
+        log("Timer duration must be at least 1 second.");
+        return;
+      }
+
+      const endTs = Date.now() + totalSec * 1000;
+      requestWakeLock();
+
+      $("countdownBox").style.display = "block";
+      $("countdownText").textContent = formatClock(totalSec);
+      $("countdownSub").textContent = state.shootMode === "manual"
+        ? `Firing Manual (${currentFLabel()} · ${currentSpeed().label})`
+        : "Firing Auto";
+      log(`Timer started: ${formatClock(totalSec)} (${state.shootMode.toUpperCase()}).`);
+
+      state.countdownId = setInterval(() => {
+        const remaining = Math.ceil((endTs - Date.now()) / 1000);
+        if (remaining > 0) {
+          $("countdownText").textContent = formatClock(remaining);
+        } else {
+          cancelCountdown(true);
+          if (state.shootMode === "manual") {
+            fireManualShot();
+          } else {
+            fireAutoShot();
+          }
+        }
+      }, 250);
+
+      render();
+    }
+
+    function cancelCountdown(silent = false) {
+      if (state.countdownId) {
+        clearInterval(state.countdownId);
+        state.countdownId = null;
+        $("countdownBox").style.display = "none";
+        if (!state.tOpen) releaseWakeLock();
+        if (!silent) log("Timer cancelled.");
+        render();
+      }
+    }
+
+    async function toggleTShutter() {
+      if (!state.txChar || state.countdownId) return;
+
+      if (!state.tOpen) {
+        const pkt = PROTOCOL.cmdBulbOpen(state.multiExposure, state.focusCode, state.stepCode);
+        const ok = await enqueueSend(`Open T (${currentFLabel()}, ${currentZone().short})`, pkt);
+        if (!ok) return;
+
+        state.tOpen = true;
+        state.tStartTs = Date.now();
+        requestWakeLock();
+        $("tStatus").textContent = "SHUTTER OPEN";
+        $("tClockBox").classList.add("open");
+
+        state.tIntervalId = setInterval(() => {
+          const ms = Date.now() - state.tStartTs;
+          const m = Math.floor(ms / 60000);
+          const s = Math.floor((ms % 60000) / 1000);
+          const tenths = Math.floor((ms % 1000) / 100);
+          $("tElapsed").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${tenths}`;
+        }, 100);
+
+        render();
+      } else {
+        markCameraBusy(state.multiExposure ? 1500 : 5000);
+        await enqueueSend("Close T", PROTOCOL.cmdBulbClose());
+        finishTMode("closed");
+      }
+    }
+
+    function finishTMode(reason) {
+      if (state.tIntervalId) {
+        clearInterval(state.tIntervalId);
+        state.tIntervalId = null;
+      }
+      state.tOpen = false;
+      releaseWakeLock();
+      $("tClockBox").classList.remove("open");
+      $("tStatus").textContent = `Shutter closed (${reason})`;
+      log(`T Mode finished (${reason}): ${$("tElapsed").textContent}`);
+      render();
+    }
+
+    /* =========================================================================
+       5. UI BUILDERS & RENDER
+       ========================================================================= */
+    function rebuildApertureSelects() {
+      const z = currentZone();
+      for (const id of ["apertureStep", "tApertureStep"]) {
+        const select = $(id);
+        select.innerHTML = "";
+        for (const item of SHUTTER_STEPS) {
+          const opt = document.createElement("option");
+          opt.value = String(item.step);
+          opt.textContent = `f/${calcFNumber(item.areaMm2, z.focalMm)}`;
+          select.appendChild(opt);
+        }
+        select.value = String(state.stepCode);
+      }
+    }
+
+    function rebuildShutterSelect() {
+      const select = $("shutterIndex");
+      select.innerHTML = "";
+      SHUTTER_SPEEDS.forEach((spd, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = spd.label;
+        select.appendChild(opt);
+      });
+      select.value = String(state.speedIdx);
+    }
+
+    function initZoneButtons(containerId) {
+      const wrap = $(containerId);
+      wrap.innerHTML = "";
+      for (const z of FOCUS_ZONES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.dataset.code = String(z.code);
+        btn.textContent = z.short;
+        wrap.appendChild(btn);
+      }
+    }
+
+    function syncFlashUi() {
+      $("valClear").textContent = String(state.flashClear);
+      $("valDiffused").textContent = String(state.flashDiffused);
+      document.querySelectorAll("#flashPresets .chip-btn").forEach(btn => {
+        const match = Number(btn.dataset.clear) === state.flashClear &&
+                      Number(btn.dataset.diff) === state.flashDiffused;
+        btn.classList.toggle("active", match);
+      });
+    }
+
+    function render() {
+      const connected = Boolean(state.txChar);
+      const timerRunning = Boolean(state.countdownId);
+      const busy = timerRunning || state.tOpen;
+      const spd = currentSpeed();
+      const z = currentZone();
+      const pairOk = isPairMechanicallyValid(state.stepCode, spd.exactMs);
+      const flashOn = state.flashClear > 0 || state.flashDiffused > 0;
+
+      // Connection header & Reconnect status
+      const btnConn = $("btnConnect");
+      btnConn.classList.toggle("connected", connected);
+      btnConn.classList.toggle("reconnecting", !connected && state.reconnecting);
+      if (connected) {
+        btnConn.textContent = "Disconnect";
+      } else if (state.reconnecting) {
+        btnConn.textContent = "Cancel";
+      } else {
+        btnConn.textContent = "Connect";
+      }
+
+      const linkEl = $("stLink");
+      linkEl.className = "";
+      if (connected) {
+        linkEl.textContent = state.paired ? "PAIRED" : "BLE OK";
+        if (state.paired) linkEl.classList.add("batt-ok");
+      } else if (state.reconnecting) {
+        linkEl.textContent = `RECONN ${state.reconnectAttempt}/${MAX_RECONNECT_ATTEMPTS}`;
+        linkEl.classList.add("batt-warn");
+      } else {
+        linkEl.textContent = "OFF";
+      }
+
+      if (!connected && !state.reconnecting) {
+        const battEl = $("stBatt");
+        battEl.textContent = "—";
+        battEl.className = "";
+        $("stFilm").textContent = "—";
+        $("stSub").textContent = "FW: — · Door: — · Pack: — · Light: —";
+      }
+
+      // Master AUTO button & Mode Tabs
+      $("btnAuto").disabled = state.tOpen;
+      $("btnAuto").classList.toggle("active", state.uiView === "auto" && state.shootMode === "auto");
+
+      document.querySelectorAll(".mode-tab").forEach(tab => {
+        tab.disabled = state.tOpen;
+        tab.classList.toggle("active", tab.dataset.view === state.uiView);
+      });
+
+      document.querySelectorAll(".mode-panel").forEach(p => p.classList.remove("active"));
+      const activePanel = $(`panel-${state.uiView}`);
+      if (activePanel) activePanel.classList.add("active");
+
+      // Multi-Exposure ON/OFF & Eject
+      const btnMulti = $("btnMulti");
+      btnMulti.disabled = state.tOpen;
+      btnMulti.classList.toggle("on", state.multiExposure);
+      $("multiLabel").textContent = state.heldExposures > 0
+        ? `Multi-Exposure (${state.heldExposures} held)`
+        : "Multi-Exposure";
+      $("multiPill").textContent = state.multiExposure ? "ON" : "OFF";
+      $("btnEject").disabled = !connected || busy;
+
+      // Zones sync (Manual + T Mode)
+      const zoneText = `${z.name} (${z.range})`;
+      $("zoneLabel").textContent = zoneText;
+      $("tZoneLabel").textContent = zoneText;
+      document.querySelectorAll("#manualZones .chip-btn, #tZones .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.code) === state.focusCode);
+        btn.disabled = state.tOpen;
+      });
+
+      // Mechanical shutter limit check
+      $("apertureStep").classList.toggle("invalid", !pairOk);
+      $("shutterIndex").classList.toggle("invalid", !pairOk);
+      let mechMsg = "";
+      if (!pairOk) {
+        const firstValidSpeed = SHUTTER_SPEEDS.find(s => isPairMechanicallyValid(state.stepCode, s.exactMs));
+        mechMsg = `Mechanical limit: ${currentFLabel()} requires ${firstValidSpeed ? firstValidSpeed.label : "1/88 s"} or slower.`;
+      }
+      $("mechAlert").textContent = mechMsg;
+      $("mechAlert").style.display = pairOk ? "none" : "block";
+      $("flashAlert").style.display = (spd.exactMs > 34 && flashOn) ? "block" : "none";
+
+      // Auto & Manual shoot buttons
+      $("btnAutoShoot").disabled = !connected || busy;
+      $("btnManualShoot").disabled = !connected || busy || !pairOk;
+
+      // Timer panel
+      $("btnTimerAuto").className = "seg-btn" + (state.shootMode === "auto" ? " active-auto" : "");
+      $("btnTimerManual").className = "seg-btn" + (state.shootMode === "manual" ? " active-manual" : "");
+      $("btnTimerAuto").disabled = timerRunning;
+      $("btnTimerManual").disabled = timerRunning;
+      $("timerMin").disabled = timerRunning;
+      $("timerSec").disabled = timerRunning;
+      document.querySelectorAll("#timerPresets .chip-btn").forEach(b => { b.disabled = timerRunning; });
+
+      if (state.shootMode === "manual") {
+        const flashTxt = flashOn ? `Flash ${state.flashClear}/${state.flashDiffused}` : "Flash Off";
+        $("timerSummary").textContent = `Manual · ${currentFLabel()} · ${spd.label} · ${z.short} · ${flashTxt}`;
+        $("timerMechAlert").textContent = mechMsg;
+        $("timerMechAlert").style.display = pairOk ? "none" : "block";
+      } else {
+        $("timerSummary").textContent = "Auto exposure";
+        $("timerMechAlert").style.display = "none";
+      }
+
+      $("btnStartTimer").style.display = timerRunning ? "none" : "block";
+      $("btnCancelTimer").style.display = timerRunning ? "block" : "none";
+      $("btnStartTimer").disabled = !connected || busy || (state.shootMode === "manual" && !pairOk);
+
+      // T Mode panel
+      $("tApertureStep").disabled = state.tOpen;
+      const btnT = $("btnTAction");
+      btnT.disabled = !connected || timerRunning;
+      btnT.classList.toggle("close-shutter", state.tOpen);
+      btnT.textContent = state.tOpen ? "Close Shutter" : "Open Shutter";
+
+      // Raw HEX send
+      $("btnSendRaw").disabled = !connected;
+    }
+
+    /* =========================================================================
+       6. EVENT LISTENERS & SERVICE WORKER
+       ========================================================================= */
+    $("btnConnect").addEventListener("click", () => {
+      if (state.reconnecting) {
+        state.manualDisconnect = true;
+        stopReconnectLoop();
+        log("Auto-reconnect cancelled.");
+        render();
+      } else if (state.device && state.device.gatt.connected) {
+        state.manualDisconnect = true;
+        state.device.gatt.disconnect();
+      } else {
+        connectCamera();
+      }
+    });
+
+    $("btnAuto").addEventListener("click", () => resetToAutoDefaults(false));
+
+    document.querySelectorAll(".mode-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        if (state.tOpen) return;
+        const view = tab.dataset.view;
+        state.uiView = view;
+        if (view === "manual") state.shootMode = "manual";
+        render();
+      });
+    });
+
+    $("btnMulti").addEventListener("click", () => {
+      if (state.tOpen) return;
+      state.multiExposure = !state.multiExposure;
+      log(`Multi-Exposure: ${state.multiExposure ? "ON" : "OFF"}`);
+      render();
+    });
+
+    $("btnEject").addEventListener("click", () => {
+      markCameraBusy(4500);
+      enqueueSend("Eject", PROTOCOL.cmdEject());
+    });
+
+    $("btnAutoShoot").addEventListener("click", fireAutoShot);
+    $("btnManualShoot").addEventListener("click", fireManualShot);
+
+    function onApertureChange(e) {
+      state.stepCode = Number(e.target.value);
+      $("apertureStep").value = String(state.stepCode);
+      $("tApertureStep").value = String(state.stepCode);
+      render();
+    }
+
+    $("apertureStep").addEventListener("change", onApertureChange);
+    $("tApertureStep").addEventListener("change", onApertureChange);
+
+    $("shutterIndex").addEventListener("change", (e) => {
+      state.speedIdx = Number(e.target.value);
+      render();
+    });
+
+    function onZoneClick(e) {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn || state.tOpen) return;
+      state.focusCode = Number(btn.dataset.code);
+      rebuildApertureSelects();
+      render();
+    }
+
+    $("manualZones").addEventListener("click", onZoneClick);
+    $("tZones").addEventListener("click", onZoneClick);
+
+    $("flashPresets").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      state.flashClear = Number(btn.dataset.clear);
+      state.flashDiffused = Number(btn.dataset.diff);
+      $("flashClear").value = String(state.flashClear);
+      $("flashDiffused").value = String(state.flashDiffused);
+      syncFlashUi();
+      render();
+    });
+
+    $("flashClear").addEventListener("input", (e) => {
+      state.flashClear = Number(e.target.value);
+      syncFlashUi();
+      render();
+    });
+
+    $("flashDiffused").addEventListener("input", (e) => {
+      state.flashDiffused = Number(e.target.value);
+      syncFlashUi();
+      render();
+    });
+
+    $("btnTimerAuto").addEventListener("click", () => { state.shootMode = "auto"; render(); });
+    $("btnTimerManual").addEventListener("click", () => { state.shootMode = "manual"; render(); });
+
+    function syncTimerPresetHighlight() {
+      const total = (parseInt($("timerMin").value, 10) || 0) * 60 + (parseInt($("timerSec").value, 10) || 0);
+      document.querySelectorAll("#timerPresets .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.sec) === total);
+      });
+    }
+
+    $("timerPresets").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn || state.countdownId) return;
+      const total = Number(btn.dataset.sec);
+      $("timerMin").value = String(Math.floor(total / 60));
+      $("timerSec").value = String(total % 60);
+      syncTimerPresetHighlight();
+    });
+
+    $("timerMin").addEventListener("input", syncTimerPresetHighlight);
+    $("timerSec").addEventListener("input", syncTimerPresetHighlight);
+
+    $("btnStartTimer").addEventListener("click", startTimer);
+    $("btnCancelTimer").addEventListener("click", () => cancelCountdown(false));
+    $("btnTAction").addEventListener("click", toggleTShutter);
+
+    $("btnSendRaw").addEventListener("click", () => {
+      try {
+        const bytes = parseHexString($("rawHex").value);
+        enqueueSend("Raw", bytes);
+      } catch (err) {
+        log(`HEX ERROR: ${err.message}`);
+      }
+    });
+
+    if (!navigator.bluetooth) {
+      $("btWarn").style.display = "block";
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Init
+    initZoneButtons("manualZones");
+    initZoneButtons("tZones");
+    rebuildApertureSelects();
+    rebuildShutterSelect();
+    syncFlashUi();
+    syncTimerPresetHighlight();
+    render();
+  </script>
+</body>
+</html>
