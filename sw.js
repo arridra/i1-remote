@@ -1,4 +1,4 @@
-const CACHE_NAME = "i1-remote-v1";
+const CACHE_NAME = "i1-remote-v2";
 const ASSETS = [
   "./",
   "./index.html",

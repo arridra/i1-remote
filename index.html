@@ -61,7 +61,6 @@
       padding: 14px;
     }
 
-    /* Header & Telemetry */
     .header {
       display: flex;
       justify-content: space-between;
@@ -113,7 +112,6 @@
     .batt-warn { color: var(--warn); }
     .batt-err { color: var(--err); }
 
-    /* Master AUTO button */
     .btn-auto {
       width: 100%;
       min-height: 48px;
@@ -144,7 +142,6 @@
       opacity: 0.88;
     }
 
-    /* Main Mode Navigation (emphasis on TIMER & T MODE) */
     .mode-nav {
       display: grid;
       grid-template-columns: 1fr 1.15fr 1.15fr;
@@ -175,7 +172,6 @@
       color: #fff;
     }
 
-    /* Multi-Exposure ON/OFF + Eject shared bar */
     .film-bar {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -230,27 +226,12 @@
       cursor: pointer;
     }
 
-    /* Mode Panels */
     .mode-panel { display: none; }
     .mode-panel.active { display: flex; flex-direction: column; gap: 12px; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 
     label {
       display: flex;
@@ -270,7 +251,6 @@
       font-size: 12px;
     }
 
-    /* 16px font-size prevents automatic iOS zoom on focus */
     select, input[type="number"], input[type="text"] {
       width: 100%;
       min-height: 44px;
@@ -338,17 +318,9 @@
       cursor: pointer;
     }
 
-    .seg-btn.active-auto {
-      background: var(--auto);
-      color: #fff;
-    }
+    .seg-btn.active-auto { background: var(--auto); color: #fff; }
+    .seg-btn.active-manual { background: var(--accent); color: #fff; }
 
-    .seg-btn.active-manual {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    /* Primary Buttons */
     button {
       font-family: var(--sans);
       touch-action: manipulation;
@@ -395,14 +367,8 @@
       cursor: pointer;
     }
 
-    .btn-shutter.auto-shoot {
-      background: var(--auto);
-    }
-
-    .btn-shutter.close-shutter {
-      background: var(--warn);
-      color: #151109;
-    }
+    .btn-shutter.auto-shoot { background: var(--auto); }
+    .btn-shutter.close-shutter { background: var(--warn); color: #151109; }
 
     .btn-cancel {
       width: 100%;
@@ -418,7 +384,6 @@
       cursor: pointer;
     }
 
-    /* Displays & Alerts */
     .clock-box {
       text-align: center;
       padding: 16px 12px;
@@ -428,23 +393,9 @@
       font-family: var(--mono);
     }
 
-    .clock-box.open {
-      border-color: var(--warn);
-      background: #1e180f;
-    }
-
-    .clock-box .big {
-      font-size: 36px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .clock-box .sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
+    .clock-box.open { border-color: var(--warn); background: #1e180f; }
+    .clock-box .big { font-size: 36px; font-weight: 700; letter-spacing: 0.04em; }
+    .clock-box .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .clock-box.open .sub { color: #ffd073; }
 
     .summary-pill {
@@ -478,33 +429,22 @@
       color: #f4cd7d;
     }
 
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.45;
-    }
+    .hint { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
 
-    /* Collapsible Log & BLE Options */
     .console {
       font-family: var(--mono);
       font-size: 11px;
       background: #08080a;
       border: 1px solid var(--border);
       border-radius: 8px;
-      height: 150px;
+      height: 160px;
       overflow-y: auto;
       padding: 8px;
       white-space: pre-wrap;
       color: #a9a9b6;
     }
 
-    .raw-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .raw-row { display: flex; gap: 6px; margin-top: 8px; }
     .raw-row button {
       background: #25252b;
       color: var(--text);
@@ -523,20 +463,11 @@
       margin-top: 10px;
       font-size: 12px;
       color: var(--muted);
+      gap: 10px;
     }
 
-    .opt-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-    }
-
-    summary {
-      font-size: 12px;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
+    .opt-row input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    summary { font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
   </style>
 </head>
 <body>
@@ -566,7 +497,7 @@
       <small>Reset defaults</small>
     </button>
 
-    <!-- 3. Primary Mode Menu (emphasis on TIMER & T MODE) -->
+    <!-- 3. Primary Mode Menu -->
     <nav class="mode-nav" aria-label="Camera modes">
       <button type="button" class="mode-tab" data-view="manual">MANUAL</button>
       <button type="button" class="mode-tab featured" data-view="timer">TIMER</button>
@@ -633,7 +564,7 @@
       <button type="button" id="btnManualShoot" class="btn-shutter" disabled>Shoot</button>
     </section>
 
-    <!-- PANEL: TIMER (Custom time + Auto or Manual mode) -->
+    <!-- PANEL: TIMER -->
     <section id="panel-timer" class="card mode-panel">
       <div>
         <label>Shutter Mode</label>
@@ -674,7 +605,7 @@
       <button type="button" id="btnCancelTimer" class="btn-cancel" style="display:none;">Cancel Timer</button>
     </section>
 
-    <!-- PANEL: T MODE (Bulb with Aperture + Focus + Live Stopwatch) -->
+    <!-- PANEL: T MODE -->
     <section id="panel-tmode" class="card mode-panel">
       <div>
         <label for="tApertureStep">Aperture</label>
@@ -700,11 +631,15 @@
     <!-- 5. Collapsible Log & BLE Options -->
     <section class="card">
       <details>
-        <summary>Log &amp; BLE Options</summary>
-        <div id="log" class="console" style="margin-top:8px;">Ready to connect.</div>
+        <summary>Log &amp; BLE Options (v2)</summary>
+        <div id="log" class="console" style="margin-top:8px;">Ready to connect (v2).</div>
         <div class="raw-row">
           <input id="rawHex" type="text" placeholder="Hex payload, e.g. 01 03 00" />
           <button type="button" id="btnSendRaw" disabled>Send</button>
+        </div>
+        <div class="opt-row">
+          <span>Auto-reconnect after drop</span>
+          <input id="autoReconnectOpt" type="checkbox" checked />
         </div>
         <div class="opt-row">
           <span>Show all BLE devices (Bluefy fallback)</span>
@@ -769,14 +704,19 @@
 
     const DEFAULTS = {
       stepCode: 9,
-      speedIdx: 4, // 1/60 s
-      focusCode: 3, // Near
+      speedIdx: 4,
+      focusCode: 3,
       flashClear: 0,
       flashDiffused: 0,
       multiExposure: false
     };
 
-    const MAX_RECONNECT_ATTEMPTS = 8;
+    const MAX_RECONNECT_ATTEMPTS = 5;
+    const STABLE_LINK_MS = 8000;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
 
     function calcFNumber(areaMm2, focalMm) {
       const diameterMm = Math.sqrt(areaMm2 / Math.PI) * 2.0;
@@ -891,26 +831,30 @@
        ========================================================================= */
     const state = {
       device: null,
+      server: null,
       txChar: null,
       rxChar: null,
       paired: false,
+      connecting: false,
+      connectedAt: 0,
       firmware: "—",
       pollTimer: null,
       ejectPollTimer: null,
       pairFallbackTimer: null,
+      stableTimer: null,
       writeQueue: Promise.resolve(),
       busyUntil: 0,
       wakeLock: null,
 
-      // Auto-reconnect state
+      // Auto-reconnect state (loop-protected)
       manualDisconnect: false,
       reconnecting: false,
       reconnectAttempt: 0,
       reconnectTimer: null,
 
-      // UI & Exposure state (preserved across disconnects; only AUTO resets)
-      uiView: "auto",      // "auto" | "manual" | "timer" | "tmode"
-      shootMode: "auto",   // "auto" | "manual"
+      // UI & Exposure state
+      uiView: "auto",
+      shootMode: "auto",
       stepCode: DEFAULTS.stepCode,
       speedIdx: DEFAULTS.speedIdx,
       focusCode: DEFAULTS.focusCode,
@@ -983,18 +927,19 @@
     }
 
     /* =========================================================================
-       3. BLE TRANSPORT (Bluefy / iOS compatible) & AUTO-RECONNECT
+       3. BLE TRANSPORT (Bluefy / iOS hardened) & LOOP-SAFE AUTO-RECONNECT
        ========================================================================= */
     function clearBleTimers() {
       if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
       if (state.ejectPollTimer) { clearTimeout(state.ejectPollTimer); state.ejectPollTimer = null; }
       if (state.pairFallbackTimer) { clearTimeout(state.pairFallbackTimer); state.pairFallbackTimer = null; }
+      if (state.stableTimer) { clearTimeout(state.stableTimer); state.stableTimer = null; }
     }
 
-    function stopReconnectLoop() {
+    function stopReconnectLoop(resetCounter = true) {
       if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
       state.reconnecting = false;
-      state.reconnectAttempt = 0;
+      if (resetCounter) state.reconnectAttempt = 0;
     }
 
     function startPolling() {
@@ -1013,25 +958,29 @@
     }
 
     async function writeBlePacket(char, uint8) {
-      const props = char.properties || {};
-      if (typeof char.writeValueWithResponse === "function" && (props.write !== false)) {
+      // Bluefy compatibility: prefer writeValueWithResponse, then legacy writeValue, then writeValueWithoutResponse
+      if (typeof char.writeValueWithResponse === "function") {
         try {
           await char.writeValueWithResponse(uint8);
           return;
         } catch (err) {
-          if ((err.name === "NotSupportedError" || err.name === "TypeError") && typeof char.writeValue === "function") {
+          if (typeof char.writeValue === "function") {
             await char.writeValue(uint8);
+            return;
+          }
+          if (typeof char.writeValueWithoutResponse === "function") {
+            await char.writeValueWithoutResponse(uint8);
             return;
           }
           throw err;
         }
       }
-      if (typeof char.writeValueWithoutResponse === "function" && props.writeWithoutResponse) {
-        await char.writeValueWithoutResponse(uint8);
-        return;
-      }
       if (typeof char.writeValue === "function") {
         await char.writeValue(uint8);
+        return;
+      }
+      if (typeof char.writeValueWithoutResponse === "function") {
+        await char.writeValueWithoutResponse(uint8);
         return;
       }
       throw new Error("BLE characteristic is not writable");
@@ -1052,42 +1001,77 @@
       return state.writeQueue;
     }
 
+    async function readFirmwareAsync(server) {
+      if (!server || !server.connected || state.firmware !== "—") return;
+      try {
+        const devInfo = await server.getPrimaryService(PROTOCOL.devInfoUuid);
+        const fwChar = await devInfo.getCharacteristic(PROTOCOL.firmwareUuid);
+        const fwVal = await fwChar.readValue();
+        state.firmware = new TextDecoder().decode(fwVal.buffer).replace(/\0/g, "").trim();
+        log(`Firmware: ${state.firmware}`);
+        render();
+      } catch (_) {
+        // Optional on Bluefy; never fail the session if Device Information is inaccessible
+      }
+    }
+
     async function establishGattSession(isReconnect = false) {
       if (!state.device) throw new Error("No BLE device selected");
+      if (state.connecting) return;
 
-      const server = await state.device.gatt.connect();
-      const nus = await server.getPrimaryService(PROTOCOL.serviceUuid);
-      const txChar = await nus.getCharacteristic(PROTOCOL.txCharUuid);
-      const rxChar = await nus.getCharacteristic(PROTOCOL.rxCharUuid);
-
-      rxChar.removeEventListener("characteristicvaluechanged", handleIncoming);
-      await rxChar.startNotifications();
-      rxChar.addEventListener("characteristicvaluechanged", handleIncoming);
-
-      state.txChar = txChar;
-      state.rxChar = rxChar;
-      state.writeQueue = Promise.resolve();
-
-      if (!isReconnect || state.firmware === "—") {
-        try {
-          const devInfo = await server.getPrimaryService(PROTOCOL.devInfoUuid);
-          const fwChar = await devInfo.getCharacteristic(PROTOCOL.firmwareUuid);
-          const fwVal = await fwChar.readValue();
-          state.firmware = new TextDecoder().decode(fwVal.buffer).replace(/\0/g, "").trim();
-          log(`Firmware: ${state.firmware}`);
-        } catch (_) {
-          if (state.firmware === "—") state.firmware = "—";
-        }
-      }
-
-      stopReconnectLoop();
+      state.connecting = true;
       render();
-      await enqueueSend(isReconnect ? "Re-Pairing" : "Pairing", PROTOCOL.cmdPairing());
 
-      if (state.pairFallbackTimer) clearTimeout(state.pairFallbackTimer);
-      state.pairFallbackTimer = setTimeout(() => {
-        if (state.txChar && !state.pollTimer) startPolling();
-      }, 1500);
+      try {
+        const server = await state.device.gatt.connect();
+        state.server = server;
+        log("GATT connected. Discovering NUS...");
+
+        // Short settle delay helps Bluefy / iOS CoreBluetooth finish service discovery cleanly
+        await sleep(250);
+
+        const nus = await server.getPrimaryService(PROTOCOL.serviceUuid);
+        const txChar = await nus.getCharacteristic(PROTOCOL.txCharUuid);
+        const rxChar = await nus.getCharacteristic(PROTOCOL.rxCharUuid);
+
+        // Attach listener BEFORE enabling notifications so we never miss the Pairing reply
+        rxChar.removeEventListener("characteristicvaluechanged", handleIncoming);
+        rxChar.addEventListener("characteristicvaluechanged", handleIncoming);
+        await rxChar.startNotifications();
+        log("RX notifications enabled.");
+
+        // Pause briefly so iOS finishes CCCD write before first TX packet
+        await sleep(250);
+
+        state.txChar = txChar;
+        state.rxChar = rxChar;
+        state.connectedAt = Date.now();
+        state.writeQueue = Promise.resolve();
+        state.reconnecting = false;
+        render();
+
+        // Send Pairing FIRST (do NOT read Device Info before pairing; I-1 disconnects unpaired clients)
+        await enqueueSend(isReconnect ? "Re-Pairing" : "Pairing", PROTOCOL.cmdPairing());
+
+        // Only reset reconnect counter after link stays alive & paired for STABLE_LINK_MS
+        if (state.stableTimer) clearTimeout(state.stableTimer);
+        state.stableTimer = setTimeout(() => {
+          if (state.txChar && state.paired) {
+            state.reconnectAttempt = 0;
+          }
+        }, STABLE_LINK_MS);
+
+        if (state.pairFallbackTimer) clearTimeout(state.pairFallbackTimer);
+        state.pairFallbackTimer = setTimeout(() => {
+          if (state.txChar && !state.pollTimer) {
+            log("No Pairing reply yet — requesting Status...");
+            startPolling();
+          }
+        }, 2000);
+      } finally {
+        state.connecting = false;
+        render();
+      }
     }
 
     async function connectCamera() {
@@ -1097,7 +1081,7 @@
         return;
       }
 
-      stopReconnectLoop();
+      stopReconnectLoop(true);
       state.manualDisconnect = false;
 
       try {
@@ -1116,7 +1100,7 @@
         state.device.removeEventListener("gattserverdisconnected", onCameraDisconnected);
         state.device.addEventListener("gattserverdisconnected", onCameraDisconnected);
 
-        log(`Connecting to ${state.device.name || "I-1"}...`);
+        log(`Selected ${state.device.name || "I-1"}. Connecting...`);
         await establishGattSession(false);
       } catch (err) {
         log(`CONNECT ERROR: ${err.message}`);
@@ -1125,30 +1109,29 @@
     }
 
     function scheduleReconnectAttempt() {
-      if (state.manualDisconnect || !state.device) {
-        stopReconnectLoop();
+      if (state.manualDisconnect || !state.device || !$("autoReconnectOpt").checked) {
+        stopReconnectLoop(false);
         render();
         return;
       }
 
       state.reconnectAttempt += 1;
       if (state.reconnectAttempt > MAX_RECONNECT_ATTEMPTS) {
-        log("Auto-reconnect stopped (camera unreachable). Manual settings preserved.");
-        stopReconnectLoop();
+        log("Auto-reconnect paused after 5 rapid drops. Check camera battery/other devices, then tap Connect.");
+        stopReconnectLoop(true);
         render();
         return;
       }
 
       state.reconnecting = true;
-      const delayMs = Math.min(5000, 1500 + (state.reconnectAttempt - 1) * 500);
+      const delayMs = Math.min(6000, 2000 + (state.reconnectAttempt - 1) * 1000);
       log(`Reconnecting (${state.reconnectAttempt}/${MAX_RECONNECT_ATTEMPTS}) in ${(delayMs / 1000).toFixed(1)}s...`);
       render();
 
       state.reconnectTimer = setTimeout(async () => {
-        if (state.manualDisconnect || !state.device || state.txChar) return;
+        if (state.manualDisconnect || !state.device || state.txChar || state.connecting) return;
         try {
           await establishGattSession(true);
-          log("Reconnected. Manual settings preserved.");
         } catch (err) {
           log(`Reconnect failed: ${err.message}`);
           scheduleReconnectAttempt();
@@ -1157,25 +1140,40 @@
     }
 
     function onCameraDisconnected() {
+      const sessionMs = state.connectedAt ? (Date.now() - state.connectedAt) : 0;
       clearBleTimers();
       cancelCountdown(true);
       if (state.tOpen) finishTMode("disconnected");
       releaseWakeLock();
 
+      state.server = null;
       state.txChar = null;
       state.rxChar = null;
       state.paired = false;
+      state.connecting = false;
       state.writeQueue = Promise.resolve();
 
       if (state.manualDisconnect) {
-        stopReconnectLoop();
+        stopReconnectLoop(true);
         log("Disconnected by user. Settings preserved.");
         render();
-      } else {
-        log("Connection dropped — keeping settings and attempting auto-reconnect...");
-        state.reconnectAttempt = 0;
-        scheduleReconnectAttempt();
+        return;
       }
+
+      // Only reset attempt counter if previous session was actually stable
+      if (sessionMs >= STABLE_LINK_MS) {
+        state.reconnectAttempt = 0;
+      }
+
+      if (!$("autoReconnectOpt").checked) {
+        stopReconnectLoop(true);
+        log(`Disconnected after ${(sessionMs / 1000).toFixed(1)}s (auto-reconnect off).`);
+        render();
+        return;
+      }
+
+      log(`Dropped after ${(sessionMs / 1000).toFixed(1)}s — keeping settings...`);
+      scheduleReconnectAttempt();
     }
 
     function handleIncoming(ev) {
@@ -1183,8 +1181,10 @@
 
       if (msg.type === "PAIRING") {
         state.paired = true;
-        log(`RX [Paired] <- ${msg.rawHex}`);
+        log(`RX [Paired, code=${msg.code}] <- ${msg.rawHex}`);
         startPolling();
+        // Read optional firmware version only AFTER pairing is confirmed
+        setTimeout(() => readFirmwareAsync(state.server), 600);
         render();
         return;
       }
@@ -1234,7 +1234,7 @@
     }
 
     /* =========================================================================
-       4. CAMERA ACTIONS (AUTO RESET, MANUAL, TIMER, T MODE, EJECT)
+       4. CAMERA ACTIONS
        ========================================================================= */
     function resetToAutoDefaults(silent = false) {
       if (state.tOpen) return;
@@ -1440,13 +1440,12 @@
       const pairOk = isPairMechanicallyValid(state.stepCode, spd.exactMs);
       const flashOn = state.flashClear > 0 || state.flashDiffused > 0;
 
-      // Connection header & Reconnect status
       const btnConn = $("btnConnect");
       btnConn.classList.toggle("connected", connected);
-      btnConn.classList.toggle("reconnecting", !connected && state.reconnecting);
+      btnConn.classList.toggle("reconnecting", !connected && (state.reconnecting || state.connecting));
       if (connected) {
         btnConn.textContent = "Disconnect";
-      } else if (state.reconnecting) {
+      } else if (state.reconnecting || state.connecting) {
         btnConn.textContent = "Cancel";
       } else {
         btnConn.textContent = "Connect";
@@ -1457,6 +1456,9 @@
       if (connected) {
         linkEl.textContent = state.paired ? "PAIRED" : "BLE OK";
         if (state.paired) linkEl.classList.add("batt-ok");
+      } else if (state.connecting) {
+        linkEl.textContent = "LINKING";
+        linkEl.classList.add("batt-warn");
       } else if (state.reconnecting) {
         linkEl.textContent = `RECONN ${state.reconnectAttempt}/${MAX_RECONNECT_ATTEMPTS}`;
         linkEl.classList.add("batt-warn");
@@ -1464,7 +1466,7 @@
         linkEl.textContent = "OFF";
       }
 
-      if (!connected && !state.reconnecting) {
+      if (!connected && !state.reconnecting && !state.connecting) {
         const battEl = $("stBatt");
         battEl.textContent = "—";
         battEl.className = "";
@@ -1472,7 +1474,6 @@
         $("stSub").textContent = "FW: — · Door: — · Pack: — · Light: —";
       }
 
-      // Master AUTO button & Mode Tabs
       $("btnAuto").disabled = state.tOpen;
       $("btnAuto").classList.toggle("active", state.uiView === "auto" && state.shootMode === "auto");
 
@@ -1485,7 +1486,6 @@
       const activePanel = $(`panel-${state.uiView}`);
       if (activePanel) activePanel.classList.add("active");
 
-      // Multi-Exposure ON/OFF & Eject
       const btnMulti = $("btnMulti");
       btnMulti.disabled = state.tOpen;
       btnMulti.classList.toggle("on", state.multiExposure);
@@ -1495,7 +1495,6 @@
       $("multiPill").textContent = state.multiExposure ? "ON" : "OFF";
       $("btnEject").disabled = !connected || busy;
 
-      // Zones sync (Manual + T Mode)
       const zoneText = `${z.name} (${z.range})`;
       $("zoneLabel").textContent = zoneText;
       $("tZoneLabel").textContent = zoneText;
@@ -1504,7 +1503,6 @@
         btn.disabled = state.tOpen;
       });
 
-      // Mechanical shutter limit check
       $("apertureStep").classList.toggle("invalid", !pairOk);
       $("shutterIndex").classList.toggle("invalid", !pairOk);
       let mechMsg = "";
@@ -1516,11 +1514,9 @@
       $("mechAlert").style.display = pairOk ? "none" : "block";
       $("flashAlert").style.display = (spd.exactMs > 34 && flashOn) ? "block" : "none";
 
-      // Auto & Manual shoot buttons
       $("btnAutoShoot").disabled = !connected || busy;
       $("btnManualShoot").disabled = !connected || busy || !pairOk;
 
-      // Timer panel
       $("btnTimerAuto").className = "seg-btn" + (state.shootMode === "auto" ? " active-auto" : "");
       $("btnTimerManual").className = "seg-btn" + (state.shootMode === "manual" ? " active-manual" : "");
       $("btnTimerAuto").disabled = timerRunning;
@@ -1543,14 +1539,12 @@
       $("btnCancelTimer").style.display = timerRunning ? "block" : "none";
       $("btnStartTimer").disabled = !connected || busy || (state.shootMode === "manual" && !pairOk);
 
-      // T Mode panel
       $("tApertureStep").disabled = state.tOpen;
       const btnT = $("btnTAction");
       btnT.disabled = !connected || timerRunning;
       btnT.classList.toggle("close-shutter", state.tOpen);
       btnT.textContent = state.tOpen ? "Close Shutter" : "Open Shutter";
 
-      // Raw HEX send
       $("btnSendRaw").disabled = !connected;
     }
 
@@ -1558,10 +1552,14 @@
        6. EVENT LISTENERS & SERVICE WORKER
        ========================================================================= */
     $("btnConnect").addEventListener("click", () => {
-      if (state.reconnecting) {
+      if (state.reconnecting || state.connecting) {
         state.manualDisconnect = true;
-        stopReconnectLoop();
-        log("Auto-reconnect cancelled.");
+        stopReconnectLoop(true);
+        if (state.device && state.device.gatt.connected) {
+          state.device.gatt.disconnect();
+        }
+        state.connecting = false;
+        log("Connection / auto-reconnect cancelled.");
         render();
       } else if (state.device && state.device.gatt.connected) {
         state.manualDisconnect = true;
@@ -1692,7 +1690,6 @@
       });
     }
 
-    // Init
     initZoneButtons("manualZones");
     initZoneButtons("tZones");
     rebuildApertureSelects();
